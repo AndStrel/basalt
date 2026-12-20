@@ -507,9 +507,9 @@ bool Mistral5Model::open_tier(const model::LoadRequest& req, uint64_t need, uint
     tier_ = std::make_unique<core::ExpertTier>(std::move(s));
     core::ExpertTier::Reserve res;
     res.copies = need;
-    // A single session already budgets its full KV. If staging alone cannot fit, decode windows
-    // can keep expert homes. Additional sessions and peer tiers still need lendable copies.
-    const bool stage = slots_ > 1 || req.gpus.cards.size() > 1 ||
+    // A single text session already budgets its full KV. The image encoder can
+    // borrow workspace from expert copies, but fixed homes cannot be lent.
+    const bool stage = req.vision || slots_ > 1 || req.gpus.cards.size() > 1 ||
                        core::policy::staging_possible(free_b, one_each, 2 * slot, g.n_expert);
     prompt_reserve_bytes_ = stage ? PromptPath::reserve_bytes(g, ctx_) : 0;
     res.homes = need + prompt_reserve_bytes_;
