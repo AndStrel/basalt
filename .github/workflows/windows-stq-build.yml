@@ -60,7 +60,9 @@ jobs:
           grep -E '^--(gpu|kv|spec|vision|plan|resident|vram|ram)' build/windows-stq-flags.txt | head -40
 
       - name: Package
-        run: python tools/package_release.py --tag v0.10.0-stq-main --platform windows-x64 --out dist
+        run: |
+          python tools/package_release.py --tag v0.10.0 --platform windows-x64 --out dist
+          mv dist/basalt-v0.10.0-windows-x64.zip dist/basalt-v0.10.0-stq-main-windows-x64.zip
 
       - name: Checksum
         run: |
